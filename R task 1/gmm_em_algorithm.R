@@ -1,33 +1,67 @@
 ###############################################################
+# Gaussian Mixture Model (GMM) using EM Algorithm
+# Vectorized EM Implementation from Scratch
+#
+# Student Name :
+# Register Number :
+###############################################################
+
+rm(list = ls())
+cat("\014")
+
+if (!dir.exists("Output")) {
+  dir.create("Output")
+}
+
+###############################################################
 # PART 1 : Generate Dataset
 ###############################################################
 
-cat("\nPART 1 : Generate Dataset\n")
+cat("\nPART 1 : Generating Dataset\n")
 
-...
+set.seed(123)
+
+n <- 200
+K <- 2
+
+
+mu1_true <- c(2,3)
+sigma1_true <- matrix(c(1,0.5,
+                        0.5,1),2,2)
+
+
+mu2_true <- c(7,8)
+sigma2_true <- matrix(c(1,-0.3,
+                        -0.3,1),2,2)
+
+
+generate_data <- function(n, mean, sigma){
+
+  Z <- matrix(rnorm(n*2), ncol=2)
+  L <- chol(sigma)
+
+  X <- Z %*% L +
+    matrix(mean,n,2,byrow=TRUE)
+
+  return(X)
+}
+
+
+data1 <- generate_data(n/2,mu1_true,sigma1_true)
+data2 <- generate_data(n/2,mu2_true,sigma2_true)
+
 
 X <- rbind(data1,data2)
 
-# Save Dataset Plot
 
-png("Output/dataset.png",
-    width=800,
-    height=600)
+write.csv(X,"synthetic_data.csv",
+          row.names = FALSE)
 
-plot(
-  X,
-  pch=16,
-  col="darkgreen",
-  main="Generated Synthetic Dataset",
-  xlab="X1",
-  ylab="X2"
-)
-
-dev.off()
 
 cat("Dataset Generated Successfully\n")
 
 print(head(X))
+
 
 ###############################################################
 # PART 2 : Initialize Parameters
@@ -248,58 +282,86 @@ M_step <- function(X,gamma){
 # PART 6 : EM Algorithm
 ###############################################################
 
-cat("\nPART 6 : EM Algorithm\n")
+cat("\nPART 6 : Running EM Algorithm\n")
+
 
 max_iter <- 50
+
 tol <- 1e-6
+
 
 log_values <- numeric(max_iter)
 
+
+
 for(iter in 1:max_iter){
 
-  gamma <- E_step(
-    X,
-    pi_k,
-    mu_k,
-    sigma_k
-  )
 
-  params <- M_step(
-    X,
-    gamma
-  )
 
-  pi_k <- params$pi_k
-  mu_k <- params$mu_k
-  sigma_k <- params$sigma_k
+ gamma <-
+   E_step(
+     X,
+     pi_k,
+     mu_k,
+     sigma_k
+   )
 
-  log_values[iter] <-
-    log_likelihood(
-      X,
-      pi_k,
-      mu_k,
-      sigma_k
-    )
 
-  cat("Iteration",
-      iter,
-      "Log Likelihood =",
-      log_values[iter],
-      "\n")
 
-  if(iter>1 &&
-     abs(log_values[iter]-
-         log_values[iter-1])<tol){
+ params <-
+   M_step(
+     X,
+     gamma
+   )
 
-    cat("Convergence Achieved\n")
 
-    break
 
-  }
+ pi_k <- params$pi_k
+
+ mu_k <- params$mu_k
+
+ sigma_k <- params$sigma_k
+
+
+
+ log_values[iter] <-
+   log_likelihood(
+     X,
+     pi_k,
+     mu_k,
+     sigma_k
+   )
+
+
+
+ cat("Iteration:",
+     iter,
+     " Log Likelihood:",
+     log_values[iter],
+     "\n")
+
+
+
+ if(iter>1 &&
+    abs(log_values[iter]-
+        log_values[iter-1])<tol){
+
+   cat("Convergence Achieved\n")
+
+   break
+
+ }
+
 
 }
 
-log_values <- log_values[1:iter]
+
+
+log_values <-
+ log_values[1:iter]
+
+
+
 
 ###############################################################
 # PART 7 : Log Likelihood
@@ -307,23 +369,28 @@ log_values <- log_values[1:iter]
 
 cat("\nPART 7 : Log Likelihood\n")
 
-log_likelihood <- function(
-  X,
-  pi_k,
-  mu_k,
-  sigma_k){
+
+log_likelihood <- function(X,
+                           pi_k,
+                           mu_k,
+                           sigma_k){
+
 
   likelihood <- 0
 
+
   for(i in 1:nrow(X)){
+
 
     probability <- 0
 
+
     for(k in 1:length(pi_k)){
+
 
       probability <-
         probability +
-        pi_k[k] *
+        pi_k[k]*
         gaussian_density(
           X[i,,drop=FALSE],
           mu_k[k,],
@@ -332,96 +399,128 @@ log_likelihood <- function(
 
     }
 
+
     likelihood <-
       likelihood +
       log(probability)
 
   }
 
-  return(likelihood)
+
+ return(likelihood)
 
 }
 
+
+
 ###############################################################
-# PART 8 : Visualization
+# PART 8 : Cluster Assignment
 ###############################################################
 
-cat("\nPART 8 : Visualization\n")
+cat("\nPART 8 : Cluster Assignment\n")
 
-clusters <- apply(gamma,1,which.max)
 
-# Final Clusters
+clusters <-
+ apply(
+   gamma,
+   1,
+   which.max
+ )
+
+
+print(table(clusters))
+
+
+
+###############################################################
+# PART 9 : Visualization
+###############################################################
+
+cat("\nPART 9 : Visualization\n")
+
+
 
 png("Output/final_clusters.png",
     width=800,
     height=600)
 
+
 plot(
-  X,
-  col=clusters,
-  pch=16,
-  main="Final EM Clusters",
-  xlab="X1",
-  ylab="X2"
+ X,
+ col=clusters,
+ pch=16,
+ main="Final EM Clusters",
+ xlab="X1",
+ ylab="X2"
 )
 
+
 points(
-  mu_k,
-  col=1:K,
-  pch=8,
-  cex=2
+ mu_k,
+ col=1:K,
+ pch=8,
+ cex=2
 )
+
 
 dev.off()
 
-# Log Likelihood
+
 
 png("Output/log_likelihood.png",
     width=800,
     height=600)
 
+
 plot(
-  log_values,
-  type="l",
-  lwd=2,
-  col="blue",
-  main="Log Likelihood Convergence",
-  xlab="Iteration",
-  ylab="Log Likelihood"
+ log_values,
+ type="l",
+ main="Log Likelihood Convergence",
+ xlab="Iteration",
+ ylab="Log Likelihood"
 )
+
 
 dev.off()
 
+
+
 ###############################################################
-# End of Program
+# PART 10 : Results Summary
 ###############################################################
 
-cat("\n=========================================\n")
-cat(" GAUSSIAN MIXTURE MODEL COMPLETED\n")
-cat("=========================================\n")
+cat("\nPART 10 : Results Summary\n")
 
-cat("\nEstimated Mixing Coefficients\n")
+
+cat("\nMixing Coefficients:\n")
 print(pi_k)
 
-cat("\nEstimated Means\n")
+
+cat("\nEstimated Means:\n")
 print(mu_k)
 
-cat("\nEstimated Covariance Matrices\n")
+
+cat("\nCovariance Matrices:\n")
+
 
 for(k in 1:K){
 
-  cat("\nCluster",k,"\n")
+cat("\nCluster",k,"\n")
 
-  print(sigma_k[[k]])
+print(sigma_k[[k]])
 
 }
 
-cat("\nTotal Data Points :",n,"\n")
-cat("Number of Clusters :",K,"\n")
-cat("Iterations :",length(log_values),"\n")
-cat("Final Log Likelihood :",tail(log_values,1),"\n")
 
-cat("\nPlots Saved Successfully in Output Folder\n")
-cat("1. dataset.png\n")
-cat("2. final_clusters.png\n")
-cat("3. log_likelihood.png\n")
+
+cat("\n====================================\n")
+cat("EM ALGORITHM COMPLETED SUCCESSFULLY\n")
+cat("====================================\n")
+
+
+cat("Total Data Points :",n,"\n")
+cat("Clusters :",K,"\n")
+cat("Iterations :",length(log_values),"\n")
+cat("Final Log Likelihood :",
+    tail(log_values,1),
+    "\n")
