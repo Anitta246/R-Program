@@ -176,9 +176,17 @@ Generate visualizations.
 ## Graphs
 
 - city_transactions.png
+- <img width="480" height="480" alt="city_transactions" src="https://github.com/user-attachments/assets/41312111-7b06-418d-8065-9e2a3c34f80a" />
+
 - category_revenue.png
+- <img width="480" height="480" alt="category_revenue" src="https://github.com/user-attachments/assets/ee0a1a97-37e8-4313-ba81-64f9dda4981d" />
+
 - top_customers.png
+- <img width="480" height="480" alt="top_customers" src="https://github.com/user-attachments/assets/40ed8f2a-93f6-4201-b78c-1251f2ff0732" />
+
 - payment_distribution.png
+- <img width="480" height="480" alt="payment_distribution" src="https://github.com/user-attachments/assets/cea0191f-ba82-4413-b643-e64f5b4cce06" />
+
 
 ---
 
